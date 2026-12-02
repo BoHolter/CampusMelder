@@ -33,5 +33,5 @@ export function getApiBaseUrl(): string {
   }
 
   // Fallback: huidige wifi van de PC (pas aan als je IP verandert)
-  return 'http://10.74.207.118:3001';
+  return 'http://192.168.68.106:3001';
 }

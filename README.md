@@ -33,7 +33,7 @@ npm install
 npx expo start --lan
 ```
 
-Open met **Expo Go** op je telefoon (`exp://192.168.68.101:8081`).
+Open met **Expo Go** op je telefoon (`exp://192.168.68.106:8081`).
 
 ## Sync telefoon ↔ PC
 

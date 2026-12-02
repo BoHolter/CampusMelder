@@ -1,7 +1,6 @@
 import { useCallback, useState } from 'react';
 import {
   ActivityIndicator,
-  Alert,
   FlatList,
   Pressable,
   StyleSheet,
@@ -10,15 +9,16 @@ import {
 } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useFocusEffect, useRouter } from 'expo-router';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { MeldingCard } from '../components/MeldingCard';
 import { getMeldingen } from '../services/storage';
 import { fetchRemotePing } from '../services/api';
-import { notifyUser, vibrateDevice } from '../services/feedback';
 import { Melding } from '../types/melding';
 import { colors, radii, spacing } from '../constants/theme';
 
 export default function HomeScreen() {
   const router = useRouter();
+  const insets = useSafeAreaInsets();
   const [meldingen, setMeldingen] = useState<Melding[]>([]);
   const [loading, setLoading] = useState(true);
   const [online, setOnline] = useState<boolean | null>(null);
@@ -90,7 +90,10 @@ export default function HomeScreen() {
         <FlatList
           data={meldingen}
           keyExtractor={(item) => item.id}
-          contentContainerStyle={styles.list}
+          contentContainerStyle={[
+            styles.list,
+            { paddingBottom: 100 + Math.max(insets.bottom, 16) },
+          ]}
           ListEmptyComponent={
             <View style={styles.emptyBox}>
               <Text style={styles.emptyTitle}>Nog niets gemeld</Text>
@@ -109,27 +112,11 @@ export default function HomeScreen() {
       )}
 
       <Pressable
-        style={({ pressed }) => [styles.testBtn, pressed && { opacity: 0.85 }]}
-        onPress={async () => {
-          await vibrateDevice();
-          const ok = await notifyUser(
-            'Test vanaf telefoon',
-            'Als dit werkt, zie je deze melding in je meldingenbalk (bij Expo Go).'
-          );
-          if (!ok) {
-            Alert.alert(
-              'Melding mislukt',
-              'Zet meldingen aan: Instellingen → Apps → Expo Go → Meldingen.'
-            );
-          }
-        }}
-        accessibilityRole="button"
-      >
-        <Text style={styles.testBtnText}>Test meldingenbalk</Text>
-      </Pressable>
-
-      <Pressable
-        style={({ pressed }) => [styles.fab, pressed && { opacity: 0.9 }]}
+        style={({ pressed }) => [
+          styles.fab,
+          { bottom: Math.max(insets.bottom, 16) + 8 },
+          pressed && { opacity: 0.9 },
+        ]}
         onPress={() => router.push('/nieuw')}
         accessibilityRole="button"
       >
@@ -199,24 +186,6 @@ const styles = StyleSheet.create({
   },
   list: {
     paddingHorizontal: spacing.md,
-    paddingBottom: 160,
-  },
-  testBtn: {
-    position: 'absolute',
-    left: spacing.md,
-    right: spacing.md,
-    bottom: 88,
-    backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: radii.md,
-    paddingVertical: 12,
-    alignItems: 'center',
-  },
-  testBtnText: {
-    color: colors.primary,
-    fontFamily: 'DMSans_700Bold',
-    fontSize: 14,
   },
   emptyBox: {
     marginTop: 28,
@@ -241,7 +210,6 @@ const styles = StyleSheet.create({
     position: 'absolute',
     left: spacing.md,
     right: spacing.md,
-    bottom: 24,
     backgroundColor: colors.accent,
     borderRadius: radii.md,
     paddingVertical: 16,

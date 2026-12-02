@@ -92,12 +92,39 @@ Telefoon   --GET /api/notify/pending-----+  (elke 4s, app open)
            --> lokale notificatie (statusbalk) + vibratie
 ```
 
-### Waarom deze manier, niet “echte” push?
+### Waarom we pollen (en niet echte push)
+
+1. **Geen cloud nodig** — alles blijft op het schoolnetwerk (PC-API + telefoon op dezelfde wifi).
+2. **Werkt in Expo Go** — echte FCM/APNs-push werkt daar op Android niet (SDK 53+); polling + lokale notificatie wel.
+3. **Past bij de opdracht** — push via externe server staat buiten scope; we tonen wél statusbalk-notificatie + trillen.
+4. **Eenvoudig uit te leggen** — wachtrij op de PC, telefoon haalt periodiek op.
 
 | Aanpak | Voordeel | Nadeel / waarom niet |
 |--------|----------|----------------------|
-| **Polling + lokale notificatie (gekozen)** | Zelfde look als push in de statusbalk; werkt in Expo Go; geen cloud | Alleen als de app open is (pollt) |
+| **Polling + lokale notificatie (gekozen)** | Zelfde look als push in de statusbalk; werkt in Expo Go; geen cloud | Alleen als de app open/actief is |
 | **FCM / APNs (echte push)** | Werkt op achtergrond | Cloud, keys, buiten scope; niet in Expo Go Android |
+
+### Wanneer werkt polling wél?
+
+| Voorwaarde | Wat je ziet / merkt |
+|------------|---------------------|
+| Telefoon en PC op **dezelfde wifi** | App kan `http://<pc-ip>:3001` bereiken |
+| **PC-API draait** (`npm start` in `server/`) | Dashboard toont “API online” |
+| **Expo-app is open en op de voorgrond** | `usePcNotifications` pollt elke 4 s |
+| Notificatierechten **toegestaan** | Lokale melding verschijnt in de statusbalk |
+| Je klikt **“Stuur notificatie”** op het dashboard | Binnen ~4 seconden: statusbalk-melding + trillen |
+
+### Wanneer werkt het níet?
+
+| Situatie | Waarom |
+|----------|--------|
+| App is **dicht** of op de **achtergrond** | Poll stopt als `AppState` niet `active` is — geen ophalen van de wachtrij |
+| **Wifi uit** / andere netwerken / PC niet bereikbaar | GET `/api/notify/pending` faalt; geen bericht |
+| Server **niet gestart** | Geen wachtrij, geen API |
+| Notificaties **geweigerd** op de telefoon | Trillen kan nog wel; statusbalk-melding niet |
+| Verwachting van **echte push** terwijl de app dicht is | Dat doen we bewust niet (geen FCM) |
+
+**Kort:** polling werkt betrouwbaar tijdens de **live demo met open app**. Het is geen vervanging voor cloud-push op de achtergrond.
 
 **Presentatietip:** houd de Expo-app open → klik op het dashboard “Stuur notificatie” → binnen ~4 seconden trillen + melding in de statusbalk. Sta notificaties toe als Android daarom vraagt.
 

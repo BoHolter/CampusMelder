@@ -50,7 +50,6 @@ app.get('/api/meldingen/:id', (req, res) => {
 
 app.post('/api/meldingen', (req, res) => {
   const list = readJson(DATA_FILE, []);
-  const notifyPhone = Boolean(req.body?.notifyPhone);
   const melding = { ...req.body, synced: true };
   delete melding.notifyPhone;
   if (!melding.id) {
@@ -73,18 +72,6 @@ app.post('/api/meldingen', (req, res) => {
   if (idx >= 0) list[idx] = melding;
   else list.unshift(melding);
   writeJson(DATA_FILE, list);
-
-  if (notifyPhone) {
-    const queue = readJson(NOTIFY_FILE, []);
-    queue.push({
-      id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
-      title: 'Nieuwe melding van PC',
-      body: String(melding.titel).trim(),
-      createdAt: new Date().toISOString(),
-      meldingId: melding.id,
-    });
-    writeJson(NOTIFY_FILE, queue);
-  }
 
   res.status(201).json(melding);
 });
@@ -123,5 +110,5 @@ app.get('/api/notify/pending', (_req, res) => {
 
 app.listen(PORT, '0.0.0.0', () => {
   console.log(`Campus Melder API + dashboard: http://localhost:${PORT}`);
-  console.log(`Telefoon (zelfde wifi): http://10.74.207.118:${PORT}`);
+  console.log(`Telefoon (zelfde wifi): http://192.168.68.106:${PORT}`);
 });

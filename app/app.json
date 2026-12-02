@@ -21,8 +21,7 @@
       },
       "permissions": [
         "CAMERA",
-        "VIBRATE",
-        "POST_NOTIFICATIONS"
+        "VIBRATE"
       ]
     },
     "web": {
@@ -37,14 +36,9 @@
           "photosPermission": "Campus Melder gebruikt je galerij om een foto bij je melding te kiezen."
         }
       ],
-      [
-        "expo-notifications",
-        {
-          "sounds": []
-        }
-      ],
       "expo-font",
-      "expo-splash-screen"
+      "expo-splash-screen",
+      "expo-status-bar"
     ]
   }
 }

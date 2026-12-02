@@ -1,1 +1,14 @@
-[]
+[
+  {
+    "titel": "Stoel kapot",
+    "categorie": "Meubilair",
+    "locatie": "A21",
+    "beschrijving": "Stoel poot kapot heeft reparatie nodig",
+    "status": "nieuw",
+    "fotoUri": null,
+    "fotoBase64": null,
+    "synced": true,
+    "id": "1796230408727-00qxmeo",
+    "createdAt": "2026-12-02T16:53:28.727Z"
+  }
+]
